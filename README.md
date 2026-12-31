@@ -17,4 +17,6 @@ Keep each policy accurate to the game's actual data practices, permissions, SDKs
 
 ## Hosting
 
-The pages are static HTML and can be served by a static hosting provider. After publishing, use the public URL for the relevant policy page wherever the game or its store listing requests a privacy policy URL.
+The pages are static HTML and can be served by a static hosting provider. This repository includes a GitHub Actions workflow that publishes each `*/Privacy-Policy.html` file to GitHub Pages when changes are pushed to `main`. You can also run it manually from the repository's Actions tab.
+
+To enable deployment, set the repository's Pages source to **GitHub Actions** in **Settings → Pages**. After a successful deployment, use the public URL for the relevant policy page wherever the game or its store listing requests a privacy policy URL.
