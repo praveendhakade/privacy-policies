@@ -1,10 +1,15 @@
 name: Deploy privacy policies
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      app:
+        description: Policy URL to display after deployment
+        required: true
+        type: choice
+        options:
+          - hullbreaker-boss-rush
+        default: hullbreaker-boss-rush
 
 permissions:
   contents: read
@@ -17,10 +22,14 @@ concurrency:
 
 jobs:
   deploy:
+    outputs:
+      policy_url: ${{ steps.policy-url.outputs.url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      POLICY_FOLDER: ${{ github.event.inputs.app || 'hullbreaker-boss-rush' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -30,6 +39,10 @@ jobs:
 
       - name: Prepare site files
         run: |
+          if [ ! -f "$POLICY_FOLDER/Privacy-Policy.html" ]; then
+            echo "Policy not found: $POLICY_FOLDER/Privacy-Policy.html" >&2
+            exit 1
+          fi
           mkdir -p _site
           for policy in */Privacy-Policy.html; do
             if [ -f "$policy" ]; then
@@ -46,3 +59,13 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Output selected policy URL
+        id: policy-url
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          policy_url="${PAGES_URL%/}/${POLICY_FOLDER}/Privacy-Policy.html"
+          echo "url=$policy_url" >> "$GITHUB_OUTPUT"
+          echo "### Selected privacy policy" >> "$GITHUB_STEP_SUMMARY"
+          echo "[$policy_url]($policy_url)" >> "$GITHUB_STEP_SUMMARY"
